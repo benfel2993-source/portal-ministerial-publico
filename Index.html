@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal Ministerial - Demo</title>
+<style>
+:root{--navy:#102a56;--blue:#1e4e8c;--gold:#c99532;--bg:#f3f6fa;--ink:#1d2939;--muted:#667085;--line:#e4e7ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#0b1e3d,var(--navy));color:white;padding:28px 18px;text-align:center}
+header .mark{width:48px;height:48px;border:1px solid #ffffff66;border-radius:15px;display:grid;place-items:center;margin:0 auto 10px;font-size:24px}
+header h1{margin:0;font-size:clamp(24px,4vw,34px)}header p{margin:5px 0 0;color:#d6dfed}
+main{max-width:1050px;margin:28px auto;padding:0 16px 50px}
+.notice{background:#fff8e8;border:1px solid #f2d79a;padding:12px 15px;border-radius:12px;color:#704d0b;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 5px 20px #102a560a}
+.card h2{margin:8px 0 4px;color:var(--navy);font-size:19px}.card p{margin:0 0 15px;color:var(--muted);font-size:14px}
+.symbol{font-size:26px}button{border:0;border-radius:10px;background:var(--blue);color:white;padding:11px 16px;font-weight:700;cursor:pointer}button.secondary{background:#edf1f6;color:#344054}button.gold{background:var(--gold)}button:disabled{opacity:.55;cursor:wait}
+.panel{margin-top:18px;display:none}.panel.active{display:block}.panel h2{margin:0 0 14px;color:var(--navy)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{font-weight:650;font-size:13px;color:#344054}input,select,textarea{display:block;width:100%;margin-top:5px;border:1px solid #cfd5df;border-radius:9px;padding:11px;font:inherit;background:white}textarea{min-height:90px;resize:vertical}.wide{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.result{margin-top:13px;padding:12px;border-radius:10px;background:#edf8f0;color:#17643a;display:none}.result.error{background:#fff0ef;color:#a12620}.muted{color:var(--muted);font-size:13px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}th{background:#f7f9fc;color:#344054}.admin-login{max-width:380px}footer{text-align:center;color:#8a94a6;font-size:12px;margin-top:28px}
+@media(max-width:700px){.cards{grid-template-columns:1fr}form{grid-template-columns:1fr}.wide{grid-column:auto}main{margin-top:18px}}
+</style>
+</head>
+<body>
+<header><div class="mark">✦</div><h1>Portal Ministerial</h1><p>Demostración genérica de gestión y coordinación</p></header>
+<main>
+<div class="notice"><strong>Versión demostrativa:</strong> utiliza datos ficticios. No introduzcas información personal real.</div>
+<section class="cards">
+ <article class="card"><div class="symbol">✓</div><h2>Registrar asistencia</h2><p>Registra la participación en una actividad.</p><button onclick="showPanel('attendance')">Abrir módulo</button></article>
+ <article class="card"><div class="symbol">▣</div><h2>Solicitar permiso</h2><p>Comunica una ausencia planificada.</p><button class="gold" onclick="showPanel('permission')">Abrir módulo</button></article>
+ <article class="card"><div class="symbol">◉</div><h2>Enviar aviso</h2><p>Notifica una situación o ausencia imprevista.</p><button class="secondary" onclick="showPanel('notice')">Abrir módulo</button></article>
+</section>
+
+<section id="attendance" class="panel"><h2>Registro de asistencia</h2><form id="attendanceForm">
+<label>Código personal<input name="codigo" placeholder="Ej. DEMO001" required></label>
+<label>Actividad<select name="actividad" required><option value="">Seleccionar</option><option>Reunión general</option><option>Ensayo</option><option>Turno / privilegio</option><option>Actividad especial</option></select></label>
+<div class="wide muted">Códigos de prueba: DEMO001, DEMO002 y DEMO003.</div></form><div class="actions"><button onclick="submitForm('attendanceForm','registrarAsistencia')">Registrar asistencia</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div><div id="attendanceResult" class="result"></div></section>
+
+<section id="permission" class="panel"><h2>Solicitud de permiso</h2><form id="permissionForm">
+<label>Código personal<input name="codigo" placeholder="Ej. DEMO001" required></label>
+<label>Fecha de ausencia<input type="date" name="fecha" required></label>
+<label>Actividad<select name="actividad" required><option value="">Seleccionar</option><option>Reunión general</option><option>Ensayo</option><option>Turno / privilegio</option><option>Actividad especial</option></select></label>
+<label>Persona de reemplazo (opcional)<input name="reemplazo" maxlength="100"></label>
+<label class="wide">Motivo<textarea name="motivo" maxlength="300" required></textarea></label>
+</form><div class="actions"><button class="gold" onclick="submitForm('permissionForm','registrarPermiso')">Enviar solicitud</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div><div id="permissionResult" class="result"></div></section>
+
+<section id="notice" class="panel"><h2>Enviar aviso</h2><form id="noticeForm">
+<label>Código personal<input name="codigo" placeholder="Ej. DEMO001" required></label>
+<label>Motivo<select name="motivo" required><option value="">Seleccionar</option><option>Llegaré tarde</option><option>No podré llegar</option><option>Otra situación</option></select></label>
+<label class="wide">Descripción<textarea name="descripcion" maxlength="300" required></textarea></label>
+</form><div class="actions"><button onclick="submitForm('noticeForm','registrarAviso')">Enviar aviso</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div><div id="noticeResult" class="result"></div></section>
+
+<section id="admin" class="panel"><h2>Panel administrativo de demostración</h2><div id="adminLogin" class="admin-login"><label>PIN administrativo<input id="adminPin" type="password" autocomplete="current-password"></label><div class="actions"><button onclick="loginAdmin()">Ingresar</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div></div><div id="adminData" style="display:none"><div class="actions"><button onclick="loadAdmin()">Actualizar datos</button><button class="secondary" onclick="logoutAdmin()">Cerrar sesión</button></div><div id="adminTables"></div></div><div id="adminResult" class="result"></div></section>
+<div class="actions" style="justify-content:center;margin-top:22px"><button class="secondary" onclick="showPanel('admin')">Acceso administrativo</button></div>
+<footer>Portal Ministerial · Proyecto demostrativo de código abierto</footer>
+</main>
+<script>
+function showPanel(id){hidePanels();document.getElementById(id).classList.add('active');document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
+function hidePanels(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));}
+function formData(id){return Object.fromEntries(new FormData(document.getElementById(id)).entries());}
+function showResult(id,message,error=false){const el=document.getElementById(id);el.textContent=message;el.className='result'+(error?' error':'');el.style.display='block';}
+function callServer(fn,data,resultId){showResult(resultId,'Procesando…');google.script.run.withSuccessHandler(r=>showResult(resultId,r.message||'Operación completada.',!r.ok)).withFailureHandler(e=>showResult(resultId,e.message||'Error del servidor.',true))[fn](data);}
+function submitForm(formId,fn){const form=document.getElementById(formId);if(!form.reportValidity())return;const resultId=formId.replace('Form','Result');callServer(fn,formData(formId),resultId);form.reset();}
+function loginAdmin(){const pin=document.getElementById('adminPin').value;google.script.run.withSuccessHandler(r=>{showResult('adminResult',r.message,!r.ok);if(r.ok){document.getElementById('adminLogin').style.display='none';document.getElementById('adminData').style.display='block';loadAdmin();}}).withFailureHandler(e=>showResult('adminResult',e.message,true)).iniciarSesionAdmin(pin);}
+function loadAdmin(){const pin=document.getElementById('adminPin').value;google.script.run.withSuccessHandler(renderAdmin).withFailureHandler(e=>showResult('adminResult',e.message,true)).obtenerResumenAdmin(pin);}
+function renderAdmin(data){const root=document.getElementById('adminTables');root.replaceChildren();[['Asistencias',data.attendance],['Permisos',data.permissions],['Avisos',data.notices]].forEach(([title,rows])=>{const h=document.createElement('h3');h.textContent=title;root.appendChild(h);if(!rows.length){const p=document.createElement('p');p.className='muted';p.textContent='Sin registros.';root.appendChild(p);return;}const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table');const headers=Object.keys(rows[0]);const thead=document.createElement('thead');const tr=document.createElement('tr');headers.forEach(x=>{const th=document.createElement('th');th.textContent=x;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement('tbody');rows.forEach(row=>{const tr=document.createElement('tr');headers.forEach(x=>{const td=document.createElement('td');td.textContent=row[x]||'';tr.appendChild(td)});tbody.appendChild(tr)});table.appendChild(tbody);wrap.appendChild(table);root.appendChild(wrap);});}
+function logoutAdmin(){document.getElementById('adminLogin').style.display='block';document.getElementById('adminData').style.display='none';document.getElementById('adminPin').value='';}
+</script>
+</body>
+</html>

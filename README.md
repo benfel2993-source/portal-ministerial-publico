@@ -78,4 +78,6 @@ Este repositorio muestra una arquitectura y un flujo funcional básico. No prete
 
 ## Licencia
 
-No se asigna una licencia en esta versión. El titular o responsable del proyecto debe elegir y autorizar expresamente una licencia antes de distribuir el código bajo términos de código abierto.
+Este proyecto se distribuye bajo la licencia MIT.
+
+Consulta el archivo [LICENSE](LICENSE) para conocer los términos y condiciones de uso, modificación y distribución.

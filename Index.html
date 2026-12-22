@@ -30,41 +30,92 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{f
  <article class="card"><div class="symbol">▣</div><h2>Solicitar permiso</h2><p>Comunica una ausencia planificada.</p><button class="gold" onclick="showPanel('permission')">Abrir módulo</button></article>
  <article class="card"><div class="symbol">◉</div><h2>Enviar aviso</h2><p>Notifica una situación o ausencia imprevista.</p><button class="secondary" onclick="showPanel('notice')">Abrir módulo</button></article>
 </section>
-
 <section id="attendance" class="panel"><h2>Registro de asistencia</h2><form id="attendanceForm">
-<label>Código personal<input name="codigo" placeholder="Ej. DEMO001" required></label>
+<label>Código personal<input name="codigo" maxlength="30" placeholder="Ej. DEMO001" required></label>
 <label>Actividad<select name="actividad" required><option value="">Seleccionar</option><option>Reunión general</option><option>Ensayo</option><option>Turno / privilegio</option><option>Actividad especial</option></select></label>
-<div class="wide muted">Códigos de prueba: DEMO001, DEMO002 y DEMO003.</div></form><div class="actions"><button onclick="submitForm('attendanceForm','registrarAsistencia')">Registrar asistencia</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div><div id="attendanceResult" class="result"></div></section>
-
+<div class="wide muted">Códigos de prueba: DEMO001, DEMO002 y DEMO003.</div></form><div class="actions"><button id="attendanceButton" onclick="submitForm('attendanceForm','registrarAsistencia','attendanceResult','attendanceButton')">Registrar asistencia</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div><div id="attendanceResult" class="result" role="status" aria-live="polite"></div></section>
 <section id="permission" class="panel"><h2>Solicitud de permiso</h2><form id="permissionForm">
-<label>Código personal<input name="codigo" placeholder="Ej. DEMO001" required></label>
+<label>Código personal<input name="codigo" maxlength="30" placeholder="Ej. DEMO001" required></label>
 <label>Fecha de ausencia<input type="date" name="fecha" required></label>
 <label>Actividad<select name="actividad" required><option value="">Seleccionar</option><option>Reunión general</option><option>Ensayo</option><option>Turno / privilegio</option><option>Actividad especial</option></select></label>
 <label>Persona de reemplazo (opcional)<input name="reemplazo" maxlength="100"></label>
 <label class="wide">Motivo<textarea name="motivo" maxlength="300" required></textarea></label>
-</form><div class="actions"><button class="gold" onclick="submitForm('permissionForm','registrarPermiso')">Enviar solicitud</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div><div id="permissionResult" class="result"></div></section>
-
+</form><div class="actions"><button id="permissionButton" class="gold" onclick="submitForm('permissionForm','registrarPermiso','permissionResult','permissionButton')">Enviar solicitud</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div><div id="permissionResult" class="result" role="status" aria-live="polite"></div></section>
 <section id="notice" class="panel"><h2>Enviar aviso</h2><form id="noticeForm">
-<label>Código personal<input name="codigo" placeholder="Ej. DEMO001" required></label>
+<label>Código personal<input name="codigo" maxlength="30" placeholder="Ej. DEMO001" required></label>
 <label>Motivo<select name="motivo" required><option value="">Seleccionar</option><option>Llegaré tarde</option><option>No podré llegar</option><option>Otra situación</option></select></label>
 <label class="wide">Descripción<textarea name="descripcion" maxlength="300" required></textarea></label>
-</form><div class="actions"><button onclick="submitForm('noticeForm','registrarAviso')">Enviar aviso</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div><div id="noticeResult" class="result"></div></section>
-
-<section id="admin" class="panel"><h2>Panel administrativo de demostración</h2><div id="adminLogin" class="admin-login"><label>PIN administrativo<input id="adminPin" type="password" autocomplete="current-password"></label><div class="actions"><button onclick="loginAdmin()">Ingresar</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div></div><div id="adminData" style="display:none"><div class="actions"><button onclick="loadAdmin()">Actualizar datos</button><button class="secondary" onclick="logoutAdmin()">Cerrar sesión</button></div><div id="adminTables"></div></div><div id="adminResult" class="result"></div></section>
+</form><div class="actions"><button id="noticeButton" onclick="submitForm('noticeForm','registrarAviso','noticeResult','noticeButton')">Enviar aviso</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div><div id="noticeResult" class="result" role="status" aria-live="polite"></div></section>
+<section id="admin" class="panel"><h2>Panel administrativo de demostración</h2><div id="adminLogin" class="admin-login"><label>PIN administrativo<input id="adminPin" type="password" autocomplete="current-password" maxlength="100"></label><div class="actions"><button id="loginButton" onclick="loginAdmin()">Ingresar</button><button class="secondary" onclick="hidePanels()">Cerrar</button></div></div><div id="adminData" style="display:none"><div class="actions"><button id="refreshButton" onclick="loadAdmin()">Actualizar datos</button><button class="secondary" onclick="logoutAdmin()">Cerrar sesión</button></div><div id="adminTables"></div></div><div id="adminResult" class="result" role="status" aria-live="polite"></div></section>
 <div class="actions" style="justify-content:center;margin-top:22px"><button class="secondary" onclick="showPanel('admin')">Acceso administrativo</button></div>
 <footer>Portal Ministerial · Proyecto demostrativo de código abierto</footer>
 </main>
 <script>
+let adminToken = null;
 function showPanel(id){hidePanels();document.getElementById(id).classList.add('active');document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});}
 function hidePanels(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));}
 function formData(id){return Object.fromEntries(new FormData(document.getElementById(id)).entries());}
 function showResult(id,message,error=false){const el=document.getElementById(id);el.textContent=message;el.className='result'+(error?' error':'');el.style.display='block';}
-function callServer(fn,data,resultId){showResult(resultId,'Procesando…');google.script.run.withSuccessHandler(r=>showResult(resultId,r.message||'Operación completada.',!r.ok)).withFailureHandler(e=>showResult(resultId,e.message||'Error del servidor.',true))[fn](data);}
-function submitForm(formId,fn){const form=document.getElementById(formId);if(!form.reportValidity())return;const resultId=formId.replace('Form','Result');callServer(fn,formData(formId),resultId);form.reset();}
-function loginAdmin(){const pin=document.getElementById('adminPin').value;google.script.run.withSuccessHandler(r=>{showResult('adminResult',r.message,!r.ok);if(r.ok){document.getElementById('adminLogin').style.display='none';document.getElementById('adminData').style.display='block';loadAdmin();}}).withFailureHandler(e=>showResult('adminResult',e.message,true)).iniciarSesionAdmin(pin);}
-function loadAdmin(){const pin=document.getElementById('adminPin').value;google.script.run.withSuccessHandler(renderAdmin).withFailureHandler(e=>showResult('adminResult',e.message,true)).obtenerResumenAdmin(pin);}
-function renderAdmin(data){const root=document.getElementById('adminTables');root.replaceChildren();[['Asistencias',data.attendance],['Permisos',data.permissions],['Avisos',data.notices]].forEach(([title,rows])=>{const h=document.createElement('h3');h.textContent=title;root.appendChild(h);if(!rows.length){const p=document.createElement('p');p.className='muted';p.textContent='Sin registros.';root.appendChild(p);return;}const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table');const headers=Object.keys(rows[0]);const thead=document.createElement('thead');const tr=document.createElement('tr');headers.forEach(x=>{const th=document.createElement('th');th.textContent=x;tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement('tbody');rows.forEach(row=>{const tr=document.createElement('tr');headers.forEach(x=>{const td=document.createElement('td');td.textContent=row[x]||'';tr.appendChild(td)});tbody.appendChild(tr)});table.appendChild(tbody);wrap.appendChild(table);root.appendChild(wrap);});}
-function logoutAdmin(){document.getElementById('adminLogin').style.display='block';document.getElementById('adminData').style.display='none';document.getElementById('adminPin').value='';}
+function setBusy(buttonId,busy,label){const b=document.getElementById(buttonId);if(!b)return;b.disabled=busy;if(label)b.textContent=label;}
+function submitForm(formId,fn,resultId,buttonId){
+ const form=document.getElementById(formId);if(!form.reportValidity())return;
+ const button=document.getElementById(buttonId);if(button.disabled)return;
+ setBusy(buttonId,true,'Enviando…');showResult(resultId,'Procesando…');
+ google.script.run.withSuccessHandler(r=>{
+   showResult(resultId,r.message||'Operación completada.',!r.ok);
+   if(r.ok)form.reset();
+   setBusy(buttonId,false,buttonId==='attendanceButton'?'Registrar asistencia':buttonId==='permissionButton'?'Enviar solicitud':'Enviar aviso');
+ }).withFailureHandler(e=>{
+   showResult(resultId,(e&&e.message)||'Error del servidor. Intenta nuevamente.',true);
+   setBusy(buttonId,false,buttonId==='attendanceButton'?'Registrar asistencia':buttonId==='permissionButton'?'Enviar solicitud':'Enviar aviso');
+ })[fn](formData(formId));
+}
+function loginAdmin(){
+ const input=document.getElementById('adminPin');const pin=input.value;
+ if(!pin){showResult('adminResult','Ingresa el PIN administrativo.',true);return;}
+ setBusy('loginButton',true,'Verificando…');
+ google.script.run.withSuccessHandler(r=>{
+   input.value='';
+   setBusy('loginButton',false,'Ingresar');
+   showResult('adminResult',r.message,!r.ok);
+   if(r.ok){adminToken=r.token;document.getElementById('adminLogin').style.display='none';document.getElementById('adminData').style.display='block';loadAdmin();}
+ }).withFailureHandler(e=>{
+   input.value='';setBusy('loginButton',false,'Ingresar');showResult('adminResult',(e&&e.message)||'No se pudo iniciar sesión.',true);
+ }).iniciarSesionAdmin(pin);
+}
+function loadAdmin(){
+ if(!adminToken){showResult('adminResult','La sesión no está activa. Ingresa nuevamente.',true);return;}
+ setBusy('refreshButton',true,'Cargando…');
+ google.script.run.withSuccessHandler(data=>{
+   setBusy('refreshButton',false,'Actualizar datos');renderAdmin(data);
+ }).withFailureHandler(e=>{
+   setBusy('refreshButton',false,'Actualizar datos');showResult('adminResult',(e&&e.message)||'No se pudieron cargar los datos.',true);
+   if(String(e&&e.message||'').toLowerCase().includes('sesión'))resetAdminUI();
+ }).obtenerResumenAdmin(adminToken);
+}
+function renderAdmin(data){
+ const root=document.getElementById('adminTables');root.replaceChildren();
+ [['Asistencias',data.attendance],['Permisos',data.permissions],['Avisos',data.notices]].forEach(([title,rows])=>{
+  const h=document.createElement('h3');h.textContent=title;root.appendChild(h);
+  if(!rows.length){const p=document.createElement('p');p.className='muted';p.textContent='Sin registros.';root.appendChild(p);return;}
+  const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table');
+  const headers=Object.keys(rows[0]);const thead=document.createElement('thead');const tr=document.createElement('tr');
+  headers.forEach(x=>{const th=document.createElement('th');th.textContent=x;tr.appendChild(th)});
+  thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement('tbody');
+  rows.forEach(row=>{const tr=document.createElement('tr');headers.forEach(x=>{const td=document.createElement('td');td.textContent=row[x]||'';tr.appendChild(td)});tbody.appendChild(tr)});
+  table.appendChild(tbody);wrap.appendChild(table);root.appendChild(wrap);
+ });
+}
+function resetAdminUI(){
+ adminToken=null;document.getElementById('adminLogin').style.display='block';
+ document.getElementById('adminData').style.display='none';document.getElementById('adminPin').value='';
+ document.getElementById('adminTables').replaceChildren();
+}
+function logoutAdmin(){
+ const token=adminToken;resetAdminUI();
+ if(token)google.script.run.cerrarSesionAdmin(token);
+ showResult('adminResult','Sesión cerrada.');
+}
 </script>
 </body>
 </html>

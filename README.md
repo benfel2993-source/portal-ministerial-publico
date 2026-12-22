@@ -58,18 +58,24 @@ No introduzca información personal real en una instancia pública o de prueba.
 ## Configuración y seguridad
 
 - `inicializarPortal()` crea una hoja de cálculo y guarda su ID en las propiedades del script.
-- El PIN administrativo debe guardarse en `ADMIN_PIN`, nunca en el HTML ni en el repositorio.
-- La demostración no implementa autenticación individual robusta, control de roles, protección contra abuso ni controles de producción.
+- El PIN administrativo se configura en `ADMIN_PIN`, dentro de las propiedades del script; nunca se guarda en el HTML ni en el repositorio.
+- La demo incorpora validación de entradas, listas permitidas, validación de fechas, neutralización de fórmulas en celdas, bloqueo breve de envíos repetidos y sesiones administrativas temporales.
+- El panel administrativo utiliza un token temporal; el PIN se elimina del campo del navegador tras el intento de autenticación.
+- Se limita temporalmente el número global de intentos fallidos de acceso administrativo.
 - Los códigos de demostración son públicos y solo sirven para probar el flujo.
-- Antes de utilizar una instancia con información real, se requiere una revisión de seguridad, privacidad, permisos de acceso, validación, límites de uso y cumplimiento de las políticas aplicables.
+- La aplicación no implementa autenticación individual de miembros, roles, CAPTCHA, auditoría robusta ni protección completa frente a abuso o denegación de servicio.
+- Antes de utilizar una instancia con información real, se requiere una revisión de seguridad y privacidad independiente. Esta demo no está lista para producción.
 - La clasificación de puntualidad es ilustrativa; no sustituye reglas horarias configurables de una organización.
 
+## Medidas de protección y limitaciones
+
+Esta versión incorpora validación de entradas en el servidor, listas permitidas para actividad y motivo, validación estricta de fechas, neutralización de entradas que podrían interpretarse como fórmulas en Google Sheets, bloqueo breve de envíos repetidos y una sesión administrativa temporal con token aleatorio y expiración.
+
+El límite de intentos fallidos es global a la implementación porque Apps Script no expone de forma fiable la IP del visitante en este flujo. `CacheService` tampoco es un almacén persistente y puede desalojar entradas antes de su expiración. Por tanto, estas medidas reducen riesgos comunes, pero no constituyen una defensa completa contra ataques distribuidos ni sustituyen controles de producción.
 ## Alcance
 
 Este repositorio muestra una arquitectura y un flujo funcional básico. No pretende ser una solución lista para administrar datos sensibles ni sustituye una implementación institucional configurada y auditada.
 
 ## Licencia
 
-Este proyecto se distribuye bajo la licencia MIT.
-
-Consulta el archivo [LICENSE](LICENSE) para conocer los términos y condiciones de uso, modificación y distribución.
+No se asigna una licencia en esta versión. El titular o responsable del proyecto debe elegir y autorizar expresamente una licencia antes de distribuir el código bajo términos de código abierto.
